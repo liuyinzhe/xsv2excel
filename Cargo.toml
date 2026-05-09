@@ -1,0 +1,13 @@
+[package]
+name = "xsv2excel"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0.102"
+clap = { version = "4.6.1", features = ["derive"] }
+csv = "1.4.0"
+polars = { version = "0.53.0", features = ["lazy", "csv", "fmt"] }
+polars_excel_writer = "0.25.0"
+rust_xlsxwriter = "0.94.1"
+walkdir = "2.5.0"
