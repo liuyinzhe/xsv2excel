@@ -6,7 +6,7 @@
 // cargo add polars -F lazy,csv,fmt
 // cargo add polars_excel_writer
 // cargo add walkdir
-
+// cargo add rayon
 
 use std::path::{Path, PathBuf};
 use anyhow::{Context, Result};
@@ -274,20 +274,25 @@ pub fn convert_to_excel(
     Ok(())
 }
 
+use rayon::prelude::*; 
+
 fn main() -> Result<()> {
     let target_exts = ["csv", "tsv", "xls"];
     let files = find_matching_files(Path::new("."), &target_exts)
         .context("搜索匹配文件时发生错误")?;
 
     println!("找到 {} 个匹配文件：", files.len());
-    for f in &files {
-        let output_path = f.with_extension("xlsx");
-        // tsv_to_excel(&f, &output_path, b'\t', true)?;
-        read_delimited_to_excel(&f, &output_path, b'\t', true)?;
-        // convert_to_excel(&f, &output_path, b'\t', true)?;
-        println!("成功将 {:?} 转换为 {:?}", &f.file_name().unwrap(), output_path);
-        println!("{:?}", f.display());
-    }
+    // for f in &files {
+    files.par_iter()                     // 并行迭代器
+        .try_for_each(|f| -> Result<()> { // 若任一线程出错，立即停止并返回错误
+            let output_path = f.with_extension("xlsx");
+            // tsv_to_excel(&f, &output_path, b'\t', true)?;
+            read_delimited_to_excel(&f, &output_path, b'\t', true)?;
+            // convert_to_excel(&f, &output_path, b'\t', true)?;
+            println!("成功将 {:?} 转换为 {:?}", &f.file_name().unwrap(), output_path);
+            println!("{:?}", f.display());
 
+            Ok(())
+        })?;
     Ok(())
 }

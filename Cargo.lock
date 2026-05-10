@@ -3736,6 +3736,7 @@ dependencies = [
  "csv",
  "polars",
  "polars_excel_writer",
+ "rayon",
  "rust_xlsxwriter",
  "walkdir",
 ]
